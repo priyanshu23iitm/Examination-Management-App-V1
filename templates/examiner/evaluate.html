@@ -1,0 +1,116 @@
+{% extends 'base.html' %} {% block title %}Evaluate Student - Examiner{%
+endblock %} {% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="fw-bold text-dark mb-0">Rubric Evaluation</h3>
+  <a
+    href="{{ url_for('examiner.booked_students') }}"
+    class="btn btn-outline-secondary btn-sm"
+    >Back to Booked Students</a
+  >
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="content-card">
+      <!-- Header Details (Matching Wireframe) -->
+      <div class="row g-3 pb-3 mb-4 border-bottom bg-light p-3 rounded">
+        <div class="col-md-4">
+          <small class="text-muted fw-semibold d-block">Slot ID</small>
+          <span class="fw-bold">#{{ booking.slot.id }}</span>
+        </div>
+        <div class="col-md-4">
+          <small class="text-muted fw-semibold d-block">Student</small>
+          <span class="fw-bold"
+            >#{{ booking.student.id }} - {{ booking.student.full_name }}</span
+          >
+        </div>
+        <div class="col-md-4">
+          <small class="text-muted fw-semibold d-block">Exam Date & Time</small>
+          <span class="fw-bold"
+            >{{ booking.slot.slot_date.strftime('%d %b %Y') }} ({{
+            booking.slot.start_time.strftime('%H:%M') }})</span
+          >
+        </div>
+      </div>
+
+      <form
+        method="POST"
+        action="{{ url_for('examiner.evaluate_student', booking_id=booking.id) }}"
+      >
+        <h5 class="fw-bold mb-3">{{ exam.exam_name }} — Evaluation Criteria</h5>
+
+        {% if rubrics %} {% for r in rubrics %}
+        <div class="row align-items-center mb-3 pb-3 border-bottom">
+          <div class="col-md-7">
+            <div class="fw-semibold text-dark">
+              {{ loop.index }}. {{ r.criterion_name }}
+            </div>
+            <small class="text-muted"
+              >{{ r.description or 'Evaluate candidate on this criterion.' }}
+              (Weightage: {{ r.weightage }}%)</small
+            >
+          </div>
+          <div class="col-md-5">
+            <div class="input-group">
+              <span class="input-group-text">Awarded</span>
+              <input
+                type="number"
+                step="0.5"
+                min="0"
+                max="{{ r.max_marks }}"
+                name="rubric_{{ r.id }}"
+                value="{{ existing_scores.get(r.id, '') }}"
+                class="form-control"
+                required
+              />
+              <span class="input-group-text">/ {{ r.max_marks }}</span>
+            </div>
+          </div>
+        </div>
+        {% endfor %} {% else %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold"
+            >Awarded Marks (Out of {{ exam.max_marks }})</label
+          >
+          <input
+            type="number"
+            step="0.5"
+            min="0"
+            max="{{ exam.max_marks }}"
+            name="direct_marks"
+            value="{{ booking.total_marks_awarded or '' }}"
+            class="form-control"
+            required
+          />
+        </div>
+        {% endif %}
+
+        <div class="mb-4">
+          <label class="form-label fw-semibold"
+            >Examiner Remarks / Feedback</label
+          >
+          <textarea
+            name="remarks"
+            class="form-control"
+            rows="3"
+            placeholder="Enter constructive feedback and remarks for the student..."
+          >
+{{ booking.remarks or '' }}</textarea
+          >
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary px-4 fw-semibold">
+            Submit Marks & Remarks
+          </button>
+          <a
+            href="{{ url_for('examiner.booked_students') }}"
+            class="btn btn-light border px-4"
+            >Cancel</a
+          >
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

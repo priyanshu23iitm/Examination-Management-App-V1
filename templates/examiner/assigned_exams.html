@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Assigned Examinations - Examiner{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold text-dark mb-0">Assigned Examinations</h3>
+</div>
+
+<div class="content-card">
+    <form method="GET" action="{{ url_for('examiner.assigned_exams') }}" class="row g-2 mb-3">
+        <div class="col-sm-9">
+            <input type="text" name="q" value="{{ search_q }}" class="form-control" placeholder="Search assigned examination by name...">
+        </div>
+        <div class="col-sm-3 d-grid">
+            <button type="submit" class="btn btn-primary">Search</button>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Exam ID</th>
+                    <th>Course</th>
+                    <th>Exam Name</th>
+                    <th>Type</th>
+                    <th>Slot Creation Window</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in exams %}
+                <tr>
+                    <td class="fw-bold">#{{ e.id }}</td>
+                    <td>{{ e.course.course_code }}</td>
+                    <td class="fw-semibold">{{ e.exam_name }}</td>
+                    <td>{{ e.exam_type }} ({{ e.duration_minutes }}m)</td>
+                    <td class="small">{{ e.slot_creation_start.strftime('%d %b %Y') }} to {{ e.slot_creation_end.strftime('%d %b %Y') }}</td>
+                    <td><span class="badge bg-info text-dark">{{ e.status }}</span></td>
+                    <td>
+                        {% if can_create_slots(e) %}
+                            <a href="{{ url_for('examiner.manage_slots', exam_id=e.id) }}" class="btn btn-sm btn-success">+ Create Slots</a>
+                        {% else %}
+                            <span class="text-muted small">Slot Creation Closed</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-3">No assigned examinations found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

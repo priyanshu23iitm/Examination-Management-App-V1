@@ -1,0 +1,63 @@
+{% extends 'base.html' %} {% block title %}My Profile - Examination Management
+Portal{% endblock %} {% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="fw-bold text-dark mb-0">My Profile Details</h3>
+  <a
+    href="{{ url_for('auth.edit_profile') }}"
+    class="btn btn-outline-primary btn-sm"
+  >
+    <i class="bi bi-pencil-square me-1"></i>Go to Edit Profile
+  </a>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="content-card">
+      <div class="d-flex align-items-center gap-3 pb-4 mb-4 border-bottom">
+        <div
+          class="profile-avatar"
+          style="width: 60px; height: 60px; font-size: 1.5rem"
+        >
+          {{ user.full_name[0]|upper }}
+        </div>
+        <div>
+          <h4 class="fw-bold mb-1">{{ user.full_name }}</h4>
+          <span class="badge bg-primary text-uppercase">{{ user.role }}</span>
+          <span class="badge bg-success text-uppercase ms-1"
+            >{{ user.status }}</span
+          >
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="text-muted small fw-semibold">User ID</label>
+          <p class="fw-bold text-dark fs-6">#{{ user.id }}</p>
+        </div>
+        <div class="col-md-6">
+          <label class="text-muted small fw-semibold">Email Address</label>
+          <p class="fw-bold text-dark fs-6">{{ user.email }}</p>
+        </div>
+        <div class="col-md-6">
+          <label class="text-muted small fw-semibold">Phone Number</label>
+          <p class="fw-bold text-dark fs-6">
+            {{ user.phone or 'Not Provided' }}
+          </p>
+        </div>
+        <div class="col-md-6">
+          <label class="text-muted small fw-semibold">Department</label>
+          <p class="fw-bold text-dark fs-6">
+            {{ user.department or 'Not Provided' }}
+          </p>
+        </div>
+        <div class="col-md-6">
+          <label class="text-muted small fw-semibold">Account Created On</label>
+          <p class="fw-bold text-dark fs-6">
+            {{ user.created_at.strftime('%d %b %Y') }}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

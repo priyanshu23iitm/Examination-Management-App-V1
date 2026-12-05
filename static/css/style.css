@@ -1,0 +1,179 @@
+/* General Layout & Typography */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f4f6f9;
+    margin: 0;
+    padding: 0;
+    color: #333;
+}
+
+/* Top Horizontal Navbar */
+.top-navbar {
+    background-color: #1e293b;
+    color: #ffffff;
+    height: 64px;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1030;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.top-navbar .brand-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #ffffff;
+    text-decoration: none;
+    letter-spacing: 0.3px;
+}
+
+/* Profile Dropdown Pill in Top-Right */
+.profile-dropdown-btn {
+    background-color: #334155;
+    color: #ffffff;
+    border: 1px solid #475569;
+    border-radius: 50px;
+    padding: 6px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.92rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.profile-dropdown-btn:hover,
+.profile-dropdown-btn:focus {
+    background-color: #475569;
+    color: #ffffff;
+}
+
+.profile-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: #3b82f6;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+/* Left Vertical Sidebar */
+.sidebar {
+    position: fixed;
+    top: 64px;
+    left: 0;
+    bottom: 0;
+    width: 240px;
+    background-color: #ffffff;
+    border-right: 1px solid #e2e8f0;
+    padding-top: 20px;
+    overflow-y: auto;
+    z-index: 1020;
+}
+
+.sidebar .role-badge {
+    margin: 0 18px 18px 18px;
+    padding: 8px 12px;
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    text-align: center;
+}
+
+.sidebar .nav-link {
+    color: #475569;
+    font-weight: 500;
+    padding: 11px 20px;
+    margin: 3px 12px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.2s ease;
+}
+
+.sidebar .nav-link:hover {
+    background-color: #f1f5f9;
+    color: #0f172a;
+}
+
+.sidebar .nav-link.active {
+    background-color: #2563eb;
+    color: #ffffff;
+}
+
+/* Main Content Area */
+.main-content {
+    margin-top: 64px;
+    margin-left: 240px;
+    padding: 28px;
+    min-height: calc(100vh - 64px);
+}
+
+/* Public / Auth Wrapper (No Sidebar) */
+.public-content {
+    margin-top: 64px;
+    padding: 40px 20px;
+    min-height: calc(100vh - 64px);
+}
+
+/* Dashboard KPI Summary Cards */
+.kpi-card {
+    background: #ffffff;
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    padding: 20px;
+    border-left: 4px solid #2563eb;
+}
+
+.kpi-card h6 {
+    color: #64748b;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.kpi-card h2 {
+    color: #0f172a;
+    font-weight: 700;
+    margin: 0;
+}
+
+/* Tables & Cards */
+.content-card {
+    background: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    padding: 22px;
+    margin-bottom: 24px;
+}
+
+/* Responsive adjustment for smaller screens */
+@media (max-width: 768px) {
+    .sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    .main-content {
+        margin-left: 0;
+    }
+}

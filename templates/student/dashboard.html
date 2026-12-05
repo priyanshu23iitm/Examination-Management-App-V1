@@ -1,0 +1,197 @@
+{% extends 'base.html' %} {% block title %}Student Dashboard - EMP{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold text-dark mb-0">
+      Welcome, {{ current_user.full_name }}!
+    </h3>
+    <small class="text-muted"
+      >Student Portal | Department: {{ current_user.department }}</small
+    >
+  </div>
+  <a
+    href="{{ url_for('student.browse_exams') }}"
+    class="btn btn-primary btn-sm"
+  >
+    <i class="bi bi-search me-1"></i>Browse All Examinations
+  </a>
+</div>
+
+<!-- Student Summary KPI Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="kpi-card">
+      <h6>Available Exams</h6>
+      <h2>{{ available_exams|length }}</h2>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="kpi-card" style="border-left-color: #8b5cf6">
+      <h6>Open Slots</h6>
+      <h2>{{ available_slots|length }}</h2>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="kpi-card" style="border-left-color: #10b981">
+      <h6>My Active Bookings</h6>
+      <h2>{{ active_bookings|length }}</h2>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="kpi-card" style="border-left-color: #f59e0b">
+      <h6>Published Results</h6>
+      <h2>{{ published_results|length }}</h2>
+    </div>
+  </div>
+</div>
+
+<!-- Available Slots Table (Matching Student Wireframe) -->
+<div class="content-card mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold mb-0">Available Examination Slots</h5>
+    <a
+      href="{{ url_for('student.browse_exams') }}"
+      class="btn btn-sm btn-outline-primary"
+      >Browse & Filter</a
+    >
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Slot ID</th>
+          <th>Examination</th>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Max / Available</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in available_slots %}
+        <tr>
+          <td class="fw-bold">#{{ s.id }}</td>
+          <td>
+            <div class="fw-semibold">{{ s.examination.exam_name }}</div>
+            <small class="text-muted"
+              >{{ s.examination.course.course_code }} ({{
+              s.examination.exam_type }})</small
+            >
+          </td>
+          <td>{{ s.slot_date.strftime('%d %b %Y') }}</td>
+          <td>
+            {{ s.start_time.strftime('%H:%M') }} - {{
+            s.end_time.strftime('%H:%M') }}
+          </td>
+          <td>
+            {{ s.max_capacity }} /
+            <strong class="text-success">{{ s.available_seats }}</strong>
+          </td>
+          <td><span class="badge bg-success">{{ s.status }}</span></td>
+          <td>
+            <a
+              href="{{ url_for('student.exam_details', exam_id=s.exam_id) }}"
+              class="btn btn-sm btn-primary"
+            >
+              View & Book
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7" class="text-center text-muted py-3">
+            No open examination slots available right now.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Upcoming Booked Examinations & Published Results -->
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="content-card h-100">
+      <h5 class="fw-bold mb-3">My Upcoming Booked Exams</h5>
+      {% if active_bookings %}
+      <div class="table-responsive">
+        <table class="table table-sm align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Exam</th>
+              <th>Date & Time</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in active_bookings %}
+            <tr>
+              <td class="fw-semibold">{{ b.slot.examination.exam_name }}</td>
+              <td>
+                {{ b.slot.slot_date.strftime('%d %b %Y') }} ({{
+                b.slot.start_time.strftime('%H:%M') }})
+              </td>
+              <td>
+                <a
+                  href="{{ url_for('student.my_bookings') }}"
+                  class="btn btn-sm btn-outline-primary"
+                  >Manage</a
+                >
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-muted small mb-0">
+        You have no upcoming booked examinations.
+      </p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="content-card h-100">
+      <h5 class="fw-bold mb-3">Latest Published Results</h5>
+      {% if published_results %}
+      <div class="table-responsive">
+        <table class="table table-sm align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Examination</th>
+              <th>Score</th>
+              <th>Feedback</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in published_results %}
+            <tr>
+              <td class="fw-semibold">{{ r.slot.examination.exam_name }}</td>
+              <td>
+                <span class="badge bg-success"
+                  >{{ r.total_marks_awarded }} / {{ r.slot.examination.max_marks
+                  }}</span
+                >
+              </td>
+              <td>
+                <a
+                  href="{{ url_for('student.exam_history') }}"
+                  class="btn btn-sm btn-outline-dark"
+                  >View Scorecard</a
+                >
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-muted small mb-0">No examination results published yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

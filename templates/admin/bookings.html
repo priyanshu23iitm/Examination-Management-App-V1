@@ -1,0 +1,186 @@
+{% extends 'base.html' %} {% block title %}Slots & Bookings - Admin{% endblock
+%} {% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="fw-bold text-dark mb-0">
+    All Examination Slots & Student Bookings
+  </h3>
+</div>
+
+<!-- 1. All Student Bookings & Rescheduling -->
+<div class="content-card mb-4">
+  <h5 class="fw-bold mb-3">Student Bookings & Reschedule</h5>
+
+  <form
+    method="GET"
+    action="{{ url_for('admin.bookings') }}"
+    class="row g-2 mb-3"
+  >
+    <div class="col-md-4">
+      <select name="exam_id" class="form-select">
+        <option value="">-- Filter by Examination --</option>
+        {% for ex in exams %} {% if exam_filter == ex.id|string %}
+        <option value="{{ ex.id }}" selected>
+          #{{ ex.id }} - {{ ex.exam_name }}
+        </option>
+        {% else %}
+        <option value="{{ ex.id }}">#{{ ex.id }} - {{ ex.exam_name }}</option>
+        {% endif %} {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-5">
+      <input
+        type="text"
+        name="q"
+        value="{{ search_q }}"
+        class="form-control"
+        placeholder="Search by Booking ID, Student ID, or Student Name..."
+      />
+    </div>
+    <div class="col-md-3 d-grid">
+      <button type="submit" class="btn btn-primary">Filter / Search</button>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Booking ID</th>
+          <th>Student</th>
+          <th>Examination</th>
+          <th>Current Slot</th>
+          <th>Status</th>
+          <th>Reschedule to Another Slot</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in bookings %}
+        <tr>
+          <td class="fw-bold">#{{ b.id }}</td>
+          <td>{{ b.student.full_name }} (#{{ b.student.id }})</td>
+          <td>{{ b.slot.examination.exam_name }}</td>
+          <td class="small">
+            Slot #{{ b.slot.id }} | {{ b.slot.slot_date.strftime('%d %b %Y') }}
+            ({{ b.slot.start_time.strftime('%H:%M') }} - {{
+            b.slot.end_time.strftime('%H:%M') }})
+          </td>
+          <td>
+            <span
+              class="badge {% if b.status == 'Booked' %}bg-primary{% elif b.status == 'Completed' %}bg-success{% else %}bg-secondary{% endif %}"
+            >
+              {{ b.status }}
+            </span>
+          </td>
+          <td>
+            {% if b.status == 'Booked' %}
+            <form
+              method="POST"
+              action="{{ url_for('admin.reschedule_booking', booking_id=b.id) }}"
+              class="d-flex gap-1"
+            >
+              <select
+                name="new_slot_id"
+                class="form-select form-select-sm"
+                required
+              >
+                {% for s in b.slot.examination.slots %} {% if s.available_seats
+                > 0 or s.id == b.slot.id %} {% if s.id == b.slot.id %}
+                <option value="{{ s.id }}" selected>
+                  Slot #{{ s.id }}: {{ s.slot_date.strftime('%d %b') }} ({{
+                  s.start_time.strftime('%H:%M') }}) [Seats: {{
+                  s.available_seats }}]
+                </option>
+                {% else %}
+                <option value="{{ s.id }}">
+                  Slot #{{ s.id }}: {{ s.slot_date.strftime('%d %b') }} ({{
+                  s.start_time.strftime('%H:%M') }}) [Seats: {{
+                  s.available_seats }}]
+                </option>
+                {% endif %} {% endif %} {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-sm btn-warning fw-semibold">
+                Move
+              </button>
+            </form>
+            {% else %}
+            <span class="text-muted small">Locked ({{ b.status }})</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="text-center text-muted py-3">
+            No bookings found.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 2. All Created Examination Slots & Exceptional Examiner Reassignment -->
+<div class="content-card">
+  <h5 class="fw-bold mb-3">All Examination Slots & Examiner Reassignment</h5>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Slot ID</th>
+          <th>Examination</th>
+          <th>Date & Time</th>
+          <th>Capacity / Available</th>
+          <th>Status</th>
+          <th>Assigned Examiner (Reassign if required)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in slots %}
+        <tr>
+          <td class="fw-bold">#{{ s.id }}</td>
+          <td>{{ s.examination.exam_name }}</td>
+          <td>
+            {{ s.slot_date.strftime('%d %b %Y') }} | {{
+            s.start_time.strftime('%H:%M') }} - {{ s.end_time.strftime('%H:%M')
+            }}
+          </td>
+          <td>
+            {{ s.max_capacity }} /
+            <strong class="text-success">{{ s.available_seats }}</strong>
+          </td>
+          <td><span class="badge bg-info text-dark">{{ s.status }}</span></td>
+          <td>
+            <form
+              method="POST"
+              action="{{ url_for('admin.reassign_slot_examiner', slot_id=s.id) }}"
+              class="d-flex gap-1"
+            >
+              <select name="examiner_id" class="form-select form-select-sm">
+                {% for ex in examiners %} {% if s.examiner_id == ex.id %}
+                <option value="{{ ex.id }}" selected>
+                  {{ ex.full_name }} ({{ ex.department }})
+                </option>
+                {% else %}
+                <option value="{{ ex.id }}">
+                  {{ ex.full_name }} ({{ ex.department }})
+                </option>
+                {% endif %} {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-sm btn-outline-dark">
+                Change
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="text-center text-muted py-3">
+            No slots created by examiners yet.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

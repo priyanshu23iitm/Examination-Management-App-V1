@@ -1,0 +1,156 @@
+{% extends 'base.html' %} {% block title %}Edit Profile - Examination Management
+Portal{% endblock %} {% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="fw-bold text-dark mb-0">Edit Profile</h3>
+  <a
+    href="{{ url_for('auth.view_profile') }}"
+    class="btn btn-outline-secondary btn-sm"
+  >
+    <i class="bi bi-arrow-left me-1"></i>Back to Profile
+  </a>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="content-card">
+      <form method="POST" action="{{ url_for('auth.edit_profile') }}">
+        <!-- FULL NAME -->
+        <div class="row align-items-center py-3 border-bottom">
+          <div class="col-md-4 fw-semibold text-muted">Full Name</div>
+          <div class="col-md-5">
+            {% if perms.can_edit_name %}
+            <input
+              type="text"
+              class="form-control"
+              name="full_name"
+              value="{{ user.full_name }}"
+              required
+            />
+            {% else %}
+            <span class="fw-bold text-dark">{{ user.full_name }}</span>
+            {% endif %}
+          </div>
+          <div class="col-md-3 text-end">
+            {% if perms.can_edit_name %}
+            <span class="badge bg-info text-dark">Editable</span>
+            {% else %}
+            <span class="text-muted small"
+              ><i class="bi bi-lock-fill"></i> Locked by Admin</span
+            >
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- EMAIL ADDRESS -->
+        <div class="row align-items-center py-3 border-bottom">
+          <div class="col-md-4 fw-semibold text-muted">Email Address</div>
+          <div class="col-md-5">
+            {% if perms.can_edit_email %}
+            <input
+              type="email"
+              class="form-control"
+              name="email"
+              value="{{ user.email }}"
+              required
+            />
+            {% else %}
+            <span class="fw-bold text-dark">{{ user.email }}</span>
+            {% endif %}
+          </div>
+          <div class="col-md-3 text-end">
+            {% if perms.can_edit_email %}
+            <span class="badge bg-info text-dark">Editable</span>
+            {% else %}
+            <span class="text-muted small"
+              ><i class="bi bi-lock-fill"></i> Locked by Admin</span
+            >
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- PHONE NUMBER -->
+        <div class="row align-items-center py-3 border-bottom">
+          <div class="col-md-4 fw-semibold text-muted">Phone Number</div>
+          <div class="col-md-5">
+            {% if perms.can_edit_phone %}
+            <input
+              type="text"
+              class="form-control"
+              name="phone"
+              value="{{ user.phone or '' }}"
+            />
+            {% else %}
+            <span class="fw-bold text-dark"
+              >{{ user.phone or 'Not Provided' }}</span
+            >
+            {% endif %}
+          </div>
+          <div class="col-md-3 text-end">
+            {% if perms.can_edit_phone %}
+            <span class="badge bg-info text-dark">Editable</span>
+            {% else %}
+            <span class="text-muted small"
+              ><i class="bi bi-lock-fill"></i> Locked by Admin</span
+            >
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- DEPARTMENT -->
+        <div class="row align-items-center py-3 border-bottom">
+          <div class="col-md-4 fw-semibold text-muted">Department</div>
+          <div class="col-md-5">
+            {% if perms.can_edit_department %}
+            <input
+              type="text"
+              class="form-control"
+              name="department"
+              value="{{ user.department or '' }}"
+            />
+            {% else %}
+            <span class="fw-bold text-dark"
+              >{{ user.department or 'Not Provided' }}</span
+            >
+            {% endif %}
+          </div>
+          <div class="col-md-3 text-end">
+            {% if perms.can_edit_department %}
+            <span class="badge bg-info text-dark">Editable</span>
+            {% else %}
+            <span class="text-muted small"
+              ><i class="bi bi-lock-fill"></i> Locked by Admin</span
+            >
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- PASSWORD (ALWAYS HAS EDIT OPTION) -->
+        <div class="row align-items-center py-3">
+          <div class="col-md-4 fw-semibold text-muted">Password</div>
+          <div class="col-md-5">
+            <span class="fw-bold text-dark tracking-widest">••••••••••••</span>
+          </div>
+          <div class="col-md-3 text-end">
+            <a
+              href="{{ url_for('auth.change_password') }}"
+              class="btn btn-sm btn-warning fw-semibold"
+            >
+              <i class="bi bi-key me-1"></i>Edit
+            </a>
+          </div>
+        </div>
+
+        <!-- SAVE BUTTON (Shown only if Admin enabled at least one field) -->
+        {% if perms.can_edit_name or perms.can_edit_email or
+        perms.can_edit_phone or perms.can_edit_department %}
+        <div class="mt-4 text-end">
+          <button type="submit" class="btn btn-primary px-4">
+            Save Profile Changes
+          </button>
+        </div>
+        {% endif %}
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

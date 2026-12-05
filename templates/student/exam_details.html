@@ -1,0 +1,134 @@
+{% extends 'base.html' %} {% block title %}Examination Details & Booking -
+Student{% endblock %} {% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="fw-bold text-dark mb-0">{{ exam.exam_name }}</h3>
+  <a
+    href="{{ url_for('student.browse_exams') }}"
+    class="btn btn-outline-secondary btn-sm"
+  >
+    <i class="bi bi-arrow-left me-1"></i>Back to Examinations
+  </a>
+</div>
+
+<!-- Exam Overview Card (Like Trek Details Card) -->
+<div class="content-card mb-4">
+  <div class="row g-3">
+    <div class="col-md-3">
+      <small class="text-muted fw-semibold d-block">Course</small>
+      <span class="fw-bold text-primary"
+        >{{ exam.course.course_code }} - {{ exam.course.course_name }}</span
+      >
+    </div>
+    <div class="col-md-2">
+      <small class="text-muted fw-semibold d-block">Exam Type</small>
+      <span class="fw-bold">{{ exam.exam_type }}</span>
+    </div>
+    <div class="col-md-2">
+      <small class="text-muted fw-semibold d-block">Duration</small>
+      <span class="fw-bold">{{ exam.duration_minutes }} Minutes</span>
+    </div>
+    <div class="col-md-2">
+      <small class="text-muted fw-semibold d-block">Maximum Marks</small>
+      <span class="fw-bold">{{ exam.max_marks }}</span>
+    </div>
+    <div class="col-md-3">
+      <small class="text-muted fw-semibold d-block">Booking Deadline</small>
+      <span class="fw-bold"
+        >{{ exam.slot_booking_end.strftime('%d %b %Y') }}</span
+      >
+    </div>
+  </div>
+
+  {% if exam.rubrics %}
+  <hr />
+  <h6 class="fw-bold text-muted mb-2">Evaluation Rubrics</h6>
+  <div class="d-flex flex-wrap gap-2">
+    {% for r in exam.rubrics %}
+    <span class="badge bg-light text-dark border px-3 py-2">
+      {{ r.criterion_name }} ({{ r.max_marks }} Marks)
+    </span>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+
+<!-- Available Slots to Book -->
+<div class="content-card">
+  <h5 class="fw-bold mb-3">Select & Book an Examination Slot</h5>
+
+  {% if existing_booking %}
+  <div class="alert alert-info">
+    You already have a booking (#{{ existing_booking.id }}) for this examination
+    on
+    <strong
+      >{{ existing_booking.slot.slot_date.strftime('%d %b %Y') }} at {{
+      existing_booking.slot.start_time.strftime('%H:%M') }}</strong
+    >.
+  </div>
+  {% endif %}
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Slot ID</th>
+          <th>Examiner</th>
+          <th>Date</th>
+          <th>Start - End Time</th>
+          <th>Max Capacity</th>
+          <th>Available Seats</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in slots %}
+        <tr>
+          <td class="fw-bold">#{{ s.id }}</td>
+          <td>{{ s.examiner.full_name }}</td>
+          <td>{{ s.slot_date.strftime('%d %b %Y') }}</td>
+          <td>
+            {{ s.start_time.strftime('%H:%M') }} - {{
+            s.end_time.strftime('%H:%M') }}
+          </td>
+          <td>{{ s.max_capacity }}</td>
+          <td><strong class="text-success">{{ s.available_seats }}</strong></td>
+          <td>
+            <span
+              class="badge {% if s.status == 'Available' %}bg-success{% else %}bg-secondary{% endif %}"
+            >
+              {{ s.status }}
+            </span>
+          </td>
+          <td>
+            {% if not existing_booking and booking_open and s.available_seats >
+            0 and s.status == 'Available' %}
+            <form
+              method="POST"
+              action="{{ url_for('student.book_slot', slot_id=s.id) }}"
+            >
+              <button type="submit" class="btn btn-sm btn-primary fw-semibold">
+                Book Now
+              </button>
+            </form>
+            {% elif existing_booking and existing_booking.slot_id == s.id %}
+            <span class="badge bg-primary">Booked by You</span>
+            {% else %}
+            <button class="btn btn-sm btn-secondary" disabled>
+              Unavailable
+            </button>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" class="text-center text-muted py-3">
+            No slots have been created for this examination yet.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

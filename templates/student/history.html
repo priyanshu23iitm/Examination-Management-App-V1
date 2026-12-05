@@ -1,0 +1,93 @@
+{% extends 'base.html' %} {% block title %}Exam History & Results - Student{%
+endblock %} {% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="fw-bold text-dark mb-0">Examination History, Scores & Remarks</h3>
+</div>
+
+{% for b in bookings %}
+<div class="content-card mb-3">
+  <div
+    class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-3 mb-3"
+  >
+    <div>
+      <h5 class="fw-bold mb-1">
+        {{ b.slot.examination.exam_name }}
+        <span class="badge bg-secondary ms-2"
+          >{{ b.slot.examination.exam_type }}</span
+        >
+      </h5>
+      <small class="text-muted">
+        Course: {{ b.slot.examination.course.course_code }} | Slot Date: {{
+        b.slot.slot_date.strftime('%d %b %Y') }} ({{
+        b.slot.start_time.strftime('%H:%M') }}) | Examiner: {{
+        b.slot.examiner.full_name }}
+      </small>
+    </div>
+    <div class="text-end">
+      <span
+        class="badge {% if b.status == 'Completed' %}bg-success{% elif b.status == 'Booked' %}bg-primary{% else %}bg-secondary{% endif %} fs-6"
+      >
+        {{ b.status }}
+      </span>
+      {% if b.is_evaluated %}
+      <div class="mt-1 fw-bold text-dark fs-5">
+        Total Score:
+        <span class="text-success"
+          >{{ b.total_marks_awarded }} / {{ b.slot.examination.max_marks
+          }}</span
+        >
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if b.is_evaluated %} {% if b.rubric_scores %}
+  <h6 class="fw-semibold text-muted small text-uppercase mb-2">
+    Rubric-Wise Breakdown
+  </h6>
+  <div class="table-responsive mb-3">
+    <table class="table table-sm table-bordered mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Criterion</th>
+          <th>Weightage</th>
+          <th>Marks Awarded</th>
+          <th>Maximum Marks</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rs in b.rubric_scores %}
+        <tr>
+          <td class="fw-semibold">{{ rs.rubric.criterion_name }}</td>
+          <td>{{ rs.rubric.weightage }}%</td>
+          <td class="fw-bold text-success">{{ rs.marks_awarded }}</td>
+          <td>{{ rs.rubric.max_marks }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  <div class="bg-light p-3 rounded border">
+    <strong class="text-dark d-block mb-1"
+      ><i class="bi bi-chat-left-quote me-1"></i>Examiner Remarks &
+      Feedback:</strong
+    >
+    <p class="mb-0 text-secondary">
+      {{ b.remarks or 'No additional remarks provided.' }}
+    </p>
+  </div>
+  {% else %}
+  <p class="text-muted small mb-0">
+    {% if b.status == 'Cancelled' %} This booking was cancelled on or before the
+    deadline. {% else %} Evaluation results and remarks have not been published
+    for this booking yet. {% endif %}
+  </p>
+  {% endif %}
+</div>
+{% else %}
+<div class="content-card text-center text-muted py-4">
+  No examination history found.
+</div>
+{% endfor %} {% endblock %}

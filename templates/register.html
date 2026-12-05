@@ -1,0 +1,127 @@
+{% extends 'base.html' %} {% block title %}Register - Examination Management
+Portal{% endblock %} {% block public_content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="content-card p-4">
+      <div class="text-center mb-4">
+        <h3 class="fw-bold text-dark">Create Account</h3>
+        <p class="text-muted small">
+          Register as a Student or Faculty Examiner
+        </p>
+      </div>
+
+      <form method="POST" action="{{ url_for('auth.register') }}">
+        <div class="mb-3">
+          <label for="full_name" class="form-label fw-semibold"
+            >Full Name</label
+          >
+          <input
+            type="text"
+            class="form-control"
+            id="full_name"
+            name="full_name"
+            placeholder="e.g., Amit Sharma"
+            required
+          />
+        </div>
+
+        <div class="mb-3">
+          <label for="email" class="form-label fw-semibold"
+            >Email Address</label
+          >
+          <input
+            type="email"
+            class="form-control"
+            id="email"
+            name="email"
+            placeholder="e.g., amit@example.com"
+            required
+          />
+        </div>
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label for="role" class="form-label fw-semibold">I am a</label>
+            <select class="form-select" id="role" name="role" required>
+              <option value="" selected disabled>-- Select Role --</option>
+              <option value="student">Student</option>
+              <option value="examiner">Examiner (Faculty)</option>
+            </select>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label for="phone" class="form-label fw-semibold"
+              >Phone Number</label
+            >
+            <input
+              type="text"
+              class="form-control"
+              id="phone"
+              name="phone"
+              placeholder="e.g., 9876543210"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="department" class="form-label fw-semibold"
+            >Department</label
+          >
+          <input
+            type="text"
+            class="form-control"
+            id="department"
+            name="department"
+            placeholder="e.g., Computer Science / Data Science"
+            required
+          />
+        </div>
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label for="password" class="form-label fw-semibold"
+              >Password</label
+            >
+            <input
+              type="password"
+              class="form-control"
+              id="password"
+              name="password"
+              placeholder="Create password"
+              required
+            />
+          </div>
+          <div class="col-md-6 mb-4">
+            <label for="confirm_password" class="form-label fw-semibold"
+              >Confirm Password</label
+            >
+            <input
+              type="password"
+              class="form-control"
+              id="confirm_password"
+              name="confirm_password"
+              placeholder="Re-enter password"
+              required
+            />
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+          Register
+        </button>
+      </form>
+
+      <div class="text-center mt-4 pt-3 border-top">
+        <small class="text-muted"
+          >Already have an account?
+          <a
+            href="{{ url_for('auth.login') }}"
+            class="text-decoration-none fw-semibold"
+            >Login here</a
+          >
+        </small>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

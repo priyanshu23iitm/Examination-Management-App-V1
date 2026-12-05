@@ -1,0 +1,79 @@
+{% extends 'base.html' %} {% block title %}Booked Students & Evaluation -
+Examiner{% endblock %} {% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="fw-bold text-dark mb-0">Students Booked for My Slots</h3>
+</div>
+
+<div class="content-card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Booking ID</th>
+          <th>Student Details</th>
+          <th>Examination</th>
+          <th>Slot Date & Time</th>
+          <th>Marks Awarded</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in bookings %}
+        <tr>
+          <td class="fw-bold">#{{ b.id }}</td>
+          <td>
+            <div class="fw-semibold">
+              {{ b.student.full_name }} (#{{ b.student.id }})
+            </div>
+            <small class="text-muted"
+              >{{ b.student.email }} | {{ b.student.department }}</small
+            >
+          </td>
+          <td>{{ b.slot.examination.exam_name }}</td>
+          <td>
+            {{ b.slot.slot_date.strftime('%d %b %Y') }}<br />
+            <small class="text-muted"
+              >{{ b.slot.start_time.strftime('%H:%M') }} - {{
+              b.slot.end_time.strftime('%H:%M') }}</small
+            >
+          </td>
+          <td>
+            {% if b.is_evaluated %}
+            <strong class="text-success"
+              >{{ b.total_marks_awarded }} / {{ b.slot.examination.max_marks
+              }}</strong
+            >
+            {% else %}
+            <span class="text-muted">Not Graded</span>
+            {% endif %}
+          </td>
+          <td>
+            <span
+              class="badge {% if b.status == 'Completed' %}bg-success{% else %}bg-primary{% endif %}"
+            >
+              {{ b.status }}
+            </span>
+          </td>
+          <td>
+            <a
+              href="{{ url_for('examiner.evaluate_student', booking_id=b.id) }}"
+              class="btn btn-sm btn-warning fw-semibold"
+            >
+              {% if b.is_evaluated %}Update Marks{% else %}+ Rubrics Evaluate{%
+              endif %}
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7" class="text-center text-muted py-3">
+            No students booked in your slots yet.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

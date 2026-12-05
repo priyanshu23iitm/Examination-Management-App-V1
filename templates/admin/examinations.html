@@ -1,0 +1,231 @@
+{% extends 'base.html' %} {% block title %}Manage Examinations - Admin{%
+endblock %} {% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="fw-bold text-dark mb-0">Examinations & Timelines</h3>
+</div>
+
+<!-- Create Examination Card -->
+<div class="content-card mb-4">
+  <h5 class="fw-bold mb-3">+ Create New Examination</h5>
+  <form method="POST" action="{{ url_for('admin.examinations') }}">
+    <div class="row g-3">
+      <div class="col-md-3">
+        <label class="form-label fw-semibold">Course</label>
+        <select name="course_id" class="form-select" required>
+          <option value="" disabled selected>-- Select Course --</option>
+          {% for c in courses %}
+          <option value="{{ c.id }}">
+            {{ c.course_code }} - {{ c.course_name }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label fw-semibold">Examination Name</label>
+        <input
+          type="text"
+          name="exam_name"
+          class="form-control"
+          placeholder="e.g., End-Term Project Viva"
+          required
+        />
+      </div>
+      <div class="col-md-2">
+        <label class="form-label fw-semibold">Type</label>
+        <select name="exam_type" class="form-select" required>
+          <option value="Viva">Viva</option>
+          <option value="Practical">Practical</option>
+          <option value="Project Demo">Project Demo</option>
+          <option value="Assessment">Assessment</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label fw-semibold">Duration (Mins)</label>
+        <input
+          type="number"
+          name="duration_minutes"
+          class="form-control"
+          value="20"
+          min="5"
+          required
+        />
+      </div>
+      <div class="col-md-2">
+        <label class="form-label fw-semibold">Max Marks</label>
+        <input
+          type="number"
+          step="0.5"
+          name="max_marks"
+          class="form-control"
+          value="100"
+          required
+        />
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label fw-semibold">Assign Examiner</label>
+        <select name="examiner_id" class="form-select">
+          <option value="">-- Any Approved Examiner --</option>
+          {% for ex in examiners %}
+          <option value="{{ ex.id }}">
+            {{ ex.full_name }} ({{ ex.department }})
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label fw-semibold">Slot Creation Start</label>
+        <input
+          type="date"
+          name="slot_creation_start"
+          class="form-control"
+          required
+        />
+      </div>
+      <div class="col-md-2">
+        <label class="form-label fw-semibold">Slot Creation End</label>
+        <input
+          type="date"
+          name="slot_creation_end"
+          class="form-control"
+          required
+        />
+      </div>
+      <div class="col-md-2">
+        <label class="form-label fw-semibold">Booking Start</label>
+        <input
+          type="date"
+          name="slot_booking_start"
+          class="form-control"
+          required
+        />
+      </div>
+      <div class="col-md-2">
+        <label class="form-label fw-semibold">Booking End</label>
+        <input
+          type="date"
+          name="slot_booking_end"
+          class="form-control"
+          required
+        />
+      </div>
+      <div class="col-md-1 d-flex align-items-end">
+        <input type="hidden" name="status" value="Draft" />
+        <button type="submit" class="btn btn-primary w-100">Add</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Examinations Table & Quick Controls -->
+<div class="content-card">
+  <form
+    method="GET"
+    action="{{ url_for('admin.examinations') }}"
+    class="row g-2 mb-3"
+  >
+    <div class="col-sm-9">
+      <input
+        type="text"
+        name="q"
+        value="{{ search_q }}"
+        class="form-control"
+        placeholder="Search examination by Name or ID..."
+      />
+    </div>
+    <div class="col-sm-3 d-grid">
+      <button type="submit" class="btn btn-outline-primary">Search</button>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th>
+          <th>Course</th>
+          <th>Exam Name & Type</th>
+          <th>Examiner</th>
+          <th>Timelines</th>
+          <th>Current Status / Quick Toggle</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in exams %}
+        <tr>
+          <td>#{{ e.id }}</td>
+          <td class="fw-bold">{{ e.course.course_code }}</td>
+          <td>
+            <div class="fw-semibold">{{ e.exam_name }}</div>
+            <small class="text-muted"
+              >{{ e.exam_type }} | {{ e.duration_minutes }} mins | {{
+              e.max_marks }} Marks</small
+            >
+          </td>
+          <td>
+            {{ e.assigned_examiner.full_name if e.assigned_examiner else 'All
+            Approved' }}
+          </td>
+          <td class="small">
+            <div>
+              <strong>Slots:</strong> {{ e.slot_creation_start.strftime('%d %b')
+              }} - {{ e.slot_creation_end.strftime('%d %b') }}
+            </div>
+            <div>
+              <strong>Booking:</strong> {{ e.slot_booking_start.strftime('%d
+              %b') }} - {{ e.slot_booking_end.strftime('%d %b') }}
+            </div>
+          </td>
+          <td>
+            <form
+              method="POST"
+              action="{{ url_for('admin.change_exam_status', exam_id=e.id) }}"
+              class="d-flex gap-1"
+            >
+              <select name="new_status" class="form-select form-select-sm">
+                {% for st in ['Draft', 'Slot Creation', 'Booking Open',
+                'Closed', 'Completed'] %} {% if e.status == st %}
+                <option value="{{ st }}" selected>{{ st }}</option>
+                {% else %}
+                <option value="{{ st }}">{{ st }}</option>
+                {% endif %} {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-sm btn-dark">Set</button>
+            </form>
+          </td>
+          <td>
+            <div class="d-flex gap-1">
+              <a
+                href="{{ url_for('admin.manage_rubrics', exam_id=e.id) }}"
+                class="btn btn-sm btn-warning fw-semibold"
+                >Rubrics ({{ e.rubrics|length }})</a
+              >
+              <a
+                href="{{ url_for('admin.edit_examination', exam_id=e.id) }}"
+                class="btn btn-sm btn-outline-primary"
+                >Edit</a
+              >
+              <form
+                method="POST"
+                action="{{ url_for('admin.delete_examination', exam_id=e.id) }}"
+              >
+                <button type="submit" class="btn btn-sm btn-outline-danger">
+                  Delete
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7" class="text-center text-muted py-3">
+            No examinations created yet.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

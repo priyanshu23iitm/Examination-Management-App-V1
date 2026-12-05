@@ -1,0 +1,100 @@
+{% extends 'base.html' %} {% block title %}Browse Examinations - Student{%
+endblock %} {% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="fw-bold text-dark mb-0">Browse & Filter Examinations</h3>
+</div>
+
+<div class="content-card">
+  <!-- Search & Filter Bar -->
+  <form
+    method="GET"
+    action="{{ url_for('student.browse_exams') }}"
+    class="row g-2 mb-4"
+  >
+    <div class="col-md-4">
+      <input
+        type="text"
+        name="q"
+        value="{{ search_q }}"
+        class="form-control"
+        placeholder="Search examination name..."
+      />
+    </div>
+    <div class="col-md-3">
+      <select name="course_id" class="form-select">
+        <option value="">Course: All</option>
+        {% for c in courses %} {% if course_id == c.id %}
+        <option value="{{ c.id }}" selected>
+          {{ c.course_code }} - {{ c.course_name }}
+        </option>
+        {% else %}
+        <option value="{{ c.id }}">
+          {{ c.course_code }} - {{ c.course_name }}
+        </option>
+        {% endif %} {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select name="exam_type" class="form-select">
+        <option value="">Type: All</option>
+        {% for t in ['Viva', 'Practical', 'Project Demo', 'Assessment'] %} {% if
+        exam_type == t %}
+        <option value="{{ t }}" selected>{{ t }}</option>
+        {% else %}
+        <option value="{{ t }}">{{ t }}</option>
+        {% endif %} {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-grid">
+      <button type="submit" class="btn btn-primary">Filter</button>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th>
+          <th>Course</th>
+          <th>Examination Name</th>
+          <th>Type</th>
+          <th>Duration</th>
+          <th>Max Marks</th>
+          <th>Booking Window</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in exams %}
+        <tr>
+          <td class="fw-bold">#{{ e.id }}</td>
+          <td class="fw-semibold text-primary">{{ e.course.course_code }}</td>
+          <td class="fw-semibold">{{ e.exam_name }}</td>
+          <td><span class="badge bg-secondary">{{ e.exam_type }}</span></td>
+          <td>{{ e.duration_minutes }} Mins</td>
+          <td>{{ e.max_marks }}</td>
+          <td class="small">
+            {{ e.slot_booking_start.strftime('%d %b') }} - {{
+            e.slot_booking_end.strftime('%d %b %Y') }}
+          </td>
+          <td>
+            <a
+              href="{{ url_for('student.exam_details', exam_id=e.id) }}"
+              class="btn btn-sm btn-primary"
+            >
+              View Details & Slots
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" class="text-center text-muted py-3">
+            No examinations match your filter criteria.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
